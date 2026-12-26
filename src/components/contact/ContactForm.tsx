@@ -6,6 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 import { clsx } from "clsx";
 import { Button } from "@/components/ui/Button";
 import { services, getServiceBySlug } from "@/lib/data/services";
+import { EMAIL_PATTERN, INQUIRY_MAX_LENGTH } from "@/lib/inquiry-limits";
 import { submitInquiry } from "@/app/contact/actions";
 
 type InquiryType = "reservation" | "general";
@@ -46,7 +47,7 @@ export function ContactForm() {
     e.preventDefault();
     const nextErrors: typeof errors = {};
     if (!form.name.trim()) nextErrors.name = "お名前を入力してください";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
+    if (!EMAIL_PATTERN.test(form.email))
       nextErrors.email = "メールアドレスの形式が正しくありません";
     if (form.inquiryType === "reservation" && !form.serviceSlug)
       nextErrors.serviceSlug = "ご希望のメニューを選択してください";
@@ -210,6 +211,7 @@ export function ContactForm() {
           <label className="text-sm font-medium text-slate-700">お名前</label>
           <input
             value={form.name}
+            maxLength={INQUIRY_MAX_LENGTH.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             placeholder="山田 太郎"
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-khaki-600 focus:outline-none"
@@ -220,6 +222,7 @@ export function ContactForm() {
           <label className="text-sm font-medium text-slate-700">電話番号(任意)</label>
           <input
             value={form.phone}
+            maxLength={INQUIRY_MAX_LENGTH.phone}
             onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
             placeholder="090-1234-5678"
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-khaki-600 focus:outline-none"
@@ -229,6 +232,7 @@ export function ContactForm() {
           <label className="text-sm font-medium text-slate-700">メールアドレス</label>
           <input
             value={form.email}
+            maxLength={INQUIRY_MAX_LENGTH.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
             placeholder="you@example.com"
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-khaki-600 focus:outline-none"
@@ -241,6 +245,7 @@ export function ContactForm() {
           </label>
           <textarea
             value={form.message}
+            maxLength={INQUIRY_MAX_LENGTH.message}
             onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
             rows={5}
             placeholder={

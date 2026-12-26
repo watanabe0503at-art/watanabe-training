@@ -33,3 +33,29 @@ export async function recordAttempt(action: "login" | "setup", success: boolean)
   const supabase = createAdminClient();
   await supabase.from("admin_auth_attempts").insert({ action, identifier, success });
 }
+
+const CONTACT_WINDOW_MINUTES = 60;
+const MAX_CONTACT_SUBMISSIONS = 5;
+
+// Counts this submission, then reports whether the sender is over the limit.
+// If the table can't be used, submissions are let through rather than lost.
+export async function isContactRateLimited(): Promise<boolean> {
+  const identifier = await getClientIdentifier();
+  const supabase = createAdminClient();
+  const since = new Date(Date.now() - CONTACT_WINDOW_MINUTES * 60_000).toISOString();
+
+  const { count, error } = await supabase
+    .from("admin_auth_attempts")
+    .select("id", { count: "exact", head: true })
+    .eq("action", "contact")
+    .eq("identifier", identifier)
+    .gte("created_at", since);
+  if (error) console.error("Contact rate limit lookup failed:", error.message);
+  if ((count ?? 0) >= MAX_CONTACT_SUBMISSIONS) return true;
+
+  const { error: insertError } = await supabase
+    .from("admin_auth_attempts")
+    .insert({ action: "contact", identifier, success: true });
+  if (insertError) console.error("Contact rate limit record failed:", insertError.message);
+  return false;
+}

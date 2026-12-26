@@ -37,14 +37,20 @@ alter table admin_credentials enable row level security;
 create table if not exists admin_auth_attempts (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
-  action text not null check (action in ('login', 'setup')),
+  action text not null check (action in ('login', 'setup', 'contact')),
   identifier text not null,
   success boolean not null
 );
 
+-- If the table already existed before 'contact' was added, run this too:
+-- alter table admin_auth_attempts drop constraint if exists admin_auth_attempts_action_check;
+-- alter table admin_auth_attempts add constraint admin_auth_attempts_action_check
+--   check (action in ('login', 'setup', 'contact'));
+
 alter table admin_auth_attempts enable row level security;
 -- No policies here either: only service_role (server-side) can read/write.
--- Used to lock out repeated failed login/setup attempts.
+-- Used to lock out repeated failed login/setup attempts and to limit how
+-- often one sender can submit the contact form.
 
 create index if not exists admin_auth_attempts_lookup
   on admin_auth_attempts (action, identifier, created_at);

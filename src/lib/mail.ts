@@ -35,6 +35,17 @@ function buildSummaryLines(input: InquiryMailInput): string[] {
   return lines;
 }
 
+// The confirmation goes to whatever address was typed in, which may belong to
+// someone else. Only greet by name if it can't carry a link or ad text.
+function getGreeting(name: string): string {
+  const trimmed = name.trim();
+  const looksLikeName =
+    trimmed.length <= 30 &&
+    /^[\p{L}\p{M} \u3000・.'’-]+$/u.test(trimmed) &&
+    !/\.\p{L}{2,}/u.test(trimmed);
+  return looksLikeName ? `${trimmed} 様` : "お客様";
+}
+
 export async function sendCustomerConfirmation(input: InquiryMailInput) {
   const transporter = getTransporter();
   const subject =
@@ -42,15 +53,20 @@ export async function sendCustomerConfirmation(input: InquiryMailInput) {
       ? `【${SITE_NAME}】ご予約を受け付けました`
       : `【${SITE_NAME}】お問い合わせを受け付けました`;
 
+  const service = input.serviceSlug ? getServiceBySlug(input.serviceSlug) : undefined;
+
   const body = [
-    `${input.name} 様`,
+    getGreeting(input.name),
     "",
     "この度はお問い合わせいただきありがとうございます。以下の内容で受け付けました。",
     "内容を確認の上、担当より改めてご連絡いたします。",
     "",
     "---",
-    ...buildSummaryLines(input),
+    `種別: ${input.inquiryType === "reservation" ? "ご予約" : "ご相談・その他のお問い合わせ"}`,
+    ...(service ? [`メニュー: ${service.name}`] : []),
     "---",
+    "",
+    "※ お心当たりのない場合は、お手数ですがこのメールを破棄してください。",
     "",
     SITE_NAME,
   ].join("\n");
