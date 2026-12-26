@@ -35,9 +35,17 @@ export function InquiriesTable({ inquiries }: { inquiries: Inquiry[] }) {
   const [, startTransition] = useTransition();
 
   function handleStatusChange(id: string, status: Inquiry["status"]) {
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status } : i)));
-    startTransition(() => {
-      updateInquiryStatus(id, status);
+    const previous = items.find((i) => i.id === id)?.status;
+    const applyStatus = (next: Inquiry["status"]) =>
+      setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status: next } : i)));
+
+    applyStatus(status);
+    startTransition(async () => {
+      const result = await updateInquiryStatus(id, status).catch(() => ({ success: false }));
+      if (!result.success) {
+        if (previous) applyStatus(previous);
+        alert("対応状況を変更できませんでした。ページを再読み込みし、ログインし直してからお試しください。");
+      }
     });
   }
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { LoginForm } from "@/components/admin/LoginForm";
@@ -15,6 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminPage() {
+  // Without this, a build made before the admin is registered would freeze
+  // this page on the setup form.
+  await connection();
+
   const supabase = createAdminClient();
   const { data: credentials } = await supabase
     .from("admin_credentials")

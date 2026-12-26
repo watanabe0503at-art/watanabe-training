@@ -5,6 +5,7 @@ import {
   ADMIN_SESSION_COOKIE,
   getSessionToken,
   hashPassword,
+  isValidSession,
   safeCompare,
   verifyPassword,
 } from "@/lib/admin-auth";
@@ -23,6 +24,20 @@ async function setSessionCookie(passwordHash: string) {
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
+}
+
+async function isAdminAuthenticated(): Promise<boolean> {
+  const cookieStore = await cookies();
+  const session = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
+  if (!session) return false;
+
+  const { data } = await createAdminClient()
+    .from("admin_credentials")
+    .select("password_hash")
+    .eq("id", 1)
+    .maybeSingle();
+
+  return !!data && isValidSession(session, data.password_hash);
 }
 
 export async function setupAdmin(setupToken: string, username: string, password: string) {
@@ -99,6 +114,12 @@ export async function logout() {
 }
 
 export async function updateInquiryStatus(id: string, status: "new" | "contacted" | "done") {
+  // Server actions can be called directly, so the page's login check isn't enough.
+  if (!(await isAdminAuthenticated())) {
+    return { success: false as const };
+  }
+
   const supabase = createAdminClient();
-  await supabase.from("inquiries").update({ status }).eq("id", id);
+  const { error } = await supabase.from("inquiries").update({ status }).eq("id", id);
+  return { success: !error };
 }
