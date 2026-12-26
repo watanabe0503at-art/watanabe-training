@@ -12,7 +12,7 @@ export const profile = {
     ],
   },
   career: [
-    { year: "2022年", event: "横浜リゾート&スポーツ専門学生 AT取得" },
+    { year: "2022年", event: "横浜リゾート&スポーツ専門学校 AT取得" },
     { year: "2024年", event: "合同会社improve 入社" },
     { year: "2024年", event: "株式会社Care Rise 入社" },
     { year: "2024年", event: "保谷高校 アスレティックトレーナー" },
@@ -27,7 +27,7 @@ export const profile = {
     "SAQインストラクター",
     "モチベーションマネージャー",
     "セーフティーアシスタント",
-    "はり師・きゅう師(2027年 取得予定)",
   ],
+  plannedQualifications: ["はり師・きゅう師(2027年 取得予定)"],
   areas: ["神奈川県", "東京都"],
 } as const;

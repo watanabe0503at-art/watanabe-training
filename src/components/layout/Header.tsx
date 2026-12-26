@@ -44,7 +44,19 @@ export function Header() {
           : "border-slate-100 bg-white/90 backdrop-blur"
       )}
     >
-      <div className="flex h-16 w-full items-center justify-end gap-7 px-6 lg:px-10">
+      <div className="flex h-16 w-full items-center gap-7 px-6 lg:px-10">
+        <Link
+          href="/"
+          onClick={() => setOpen(false)}
+          className={clsx(
+            "mr-auto flex flex-col leading-tight transition-colors",
+            transparent ? "text-white" : "text-slate-900"
+          )}
+        >
+          <span className="text-base font-bold">渡邊 将人</span>
+          <span className="text-[11px] font-semibold tracking-wide">コンディショニング</span>
+        </Link>
+
         <nav className="hidden items-center gap-7 lg:flex">
           {NAV_LINKS.map((link) => (
             <Link
@@ -77,7 +89,8 @@ export function Header() {
               : "bg-khaki-800 text-white"
           )}
           onClick={() => setOpen((v) => !v)}
-          aria-label="メニューを開く"
+          aria-label={open ? "メニューを閉じる" : "メニューを開く"}
+          aria-expanded={open}
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>

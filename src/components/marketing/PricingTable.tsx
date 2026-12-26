@@ -56,14 +56,16 @@ export function PricingTable() {
                   >
                     <span className="text-slate-600">{option.label}</span>
                     <span className="whitespace-nowrap text-right font-semibold text-slate-900">
-                      {option.price > 0
-                        ? `${option.price.toLocaleString()}円`
-                        : "要相談"}
+                      {service.comingSoon
+                        ? "未定"
+                        : option.price > 0
+                          ? `${option.price.toLocaleString()}円`
+                          : "要相談"}
                     </span>
                   </li>
                 ))}
               </ul>
-              {service.priceNote && (
+              {service.priceNote && !service.comingSoon && (
                 <p className="text-xs text-slate-500">※ {service.priceNote}</p>
               )}
 

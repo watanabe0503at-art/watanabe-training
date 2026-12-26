@@ -1,6 +1,8 @@
+import { clsx } from "clsx";
 import Link from "next/link";
 import { MapPin, Mail, Phone } from "lucide-react";
 import { Container } from "@/components/ui/Container";
+import { contactInfo } from "@/lib/data/contact";
 import { services } from "@/lib/data/services";
 import { socialLinks } from "@/lib/data/social";
 import { InstagramIcon, XIcon, LineIcon } from "@/components/icons/brand-icons";
@@ -79,27 +81,36 @@ export function Footer() {
             </li>
             <li className="flex items-center gap-2">
               <Mail size={16} className="shrink-0 text-khaki-700" />
-              watanabe0503at@gmail.com
+              <a href={`mailto:${contactInfo.email}`} className="hover:text-khaki-700 hover:underline">
+                {contactInfo.email}
+              </a>
             </li>
             <li className="flex items-center gap-2">
               <Phone size={16} className="shrink-0 text-khaki-700" />
-              070-1418-1812
+              <a href={`tel:${contactInfo.phone.replaceAll("-", "")}`} className="hover:text-khaki-700 hover:underline">
+                {contactInfo.phone}
+              </a>
             </li>
           </ul>
 
           <div className="flex items-center gap-3 pt-1">
             {socialLinks.map((social) => {
               const Icon = SOCIAL_ICONS[social.name];
+              const isLine = social.name === "LINE";
               return (
                 <a
                   key={social.name}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={social.name}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:border-khaki-200 hover:text-khaki-700"
+                  aria-label={isLine ? undefined : social.name}
+                  className={clsx(
+                    "flex h-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:border-khaki-200 hover:text-khaki-700",
+                    isLine ? "gap-2 px-3 text-xs font-semibold" : "w-9"
+                  )}
                 >
                   <Icon size={16} />
+                  {isLine && "LINEで相談"}
                 </a>
               );
             })}

@@ -1,3 +1,4 @@
+import { clsx } from "clsx";
 import Image from "next/image";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -51,16 +52,21 @@ export function Hero() {
             <div className="flex items-center gap-3">
               {socialLinks.map((social) => {
                 const Icon = SOCIAL_ICONS[social.name];
+                const isLine = social.name === "LINE";
                 return (
                   <a
                     key={social.name}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={social.name}
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-khaki-200 hover:text-khaki-700"
+                    aria-label={isLine ? undefined : social.name}
+                    className={clsx(
+                      "flex h-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-khaki-200 hover:text-khaki-700",
+                      isLine ? "gap-2 px-4 text-sm font-semibold" : "w-11"
+                    )}
                   >
                     <Icon size={18} />
+                    {isLine && "LINEで相談"}
                   </a>
                 );
               })}

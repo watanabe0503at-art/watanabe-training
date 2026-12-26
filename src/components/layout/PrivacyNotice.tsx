@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import { contactInfo } from "@/lib/data/contact";
 
 export function PrivacyNotice() {
   return (
@@ -37,7 +38,11 @@ export function PrivacyNotice() {
         </p>
 
         <p className="mt-5 font-semibold text-slate-800">＜相談窓口＞</p>
-        <p className="mt-1">watanabe0503at@gmail.com</p>
+        <p className="mt-1">
+          <a href={`mailto:${contactInfo.email}`} className="underline hover:text-khaki-700">
+            {contactInfo.email}
+          </a>
+        </p>
       </div>
     </Container>
   );

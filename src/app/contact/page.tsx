@@ -4,6 +4,7 @@ import { Mail, Phone, MapPin } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { contactInfo } from "@/lib/data/contact";
 import { PrivacyNotice } from "@/components/layout/PrivacyNotice";
 
 export const metadata: Metadata = {
@@ -24,7 +25,9 @@ export default function ContactPage() {
           <ul className="flex flex-col gap-3 text-sm font-semibold text-slate-800">
             <li className="flex items-center gap-2">
               <Mail size={18} className="text-khaki-700" />
-              watanabe0503at@gmail.com
+              <a href={`mailto:${contactInfo.email}`} className="hover:text-khaki-700 hover:underline">
+                {contactInfo.email}
+              </a>
             </li>
             <li className="flex items-start gap-2 text-sm font-medium text-slate-600">
               <span className="w-[18px] shrink-0" aria-hidden />
@@ -32,7 +35,9 @@ export default function ContactPage() {
             </li>
             <li className="flex items-center gap-2">
               <Phone size={18} className="text-khaki-700" />
-              070-1418-1812
+              <a href={`tel:${contactInfo.phone.replaceAll("-", "")}`} className="hover:text-khaki-700 hover:underline">
+                {contactInfo.phone}
+              </a>
             </li>
             <li className="flex items-center gap-2">
               <MapPin size={18} className="text-khaki-700" />

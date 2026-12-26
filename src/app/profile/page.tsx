@@ -111,6 +111,9 @@ export default function ProfilePage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-5 text-sm font-medium text-slate-600">
+              取得予定の資格: {profile.plannedQualifications.join("、")}
+            </p>
           </Reveal>
         </Container>
       </section>

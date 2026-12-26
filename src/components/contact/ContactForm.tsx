@@ -159,8 +159,8 @@ export function ContactForm() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-sm font-medium text-slate-700">お問い合わせ内容</label>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <span id="inquiry-type-label" className="text-sm font-medium text-slate-700">お問い合わせ内容</span>
+        <div role="group" aria-labelledby="inquiry-type-label" className="grid gap-3 sm:grid-cols-2">
           {(
             [
               { value: "reservation", label: "ご予約について" },
@@ -170,6 +170,7 @@ export function ContactForm() {
             <button
               key={option.value}
               type="button"
+              aria-pressed={form.inquiryType === option.value}
               onClick={() => setForm((f) => ({ ...f, inquiryType: option.value }))}
               className={clsx(
                 "rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors",
@@ -186,8 +187,9 @@ export function ContactForm() {
 
       {form.inquiryType === "reservation" && (
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-slate-700">ご希望のメニュー</label>
+          <label htmlFor="serviceSlug" className="text-sm font-medium text-slate-700">ご希望のメニュー</label>
           <select
+            id="serviceSlug"
             value={form.serviceSlug}
             onChange={(e) => setForm((f) => ({ ...f, serviceSlug: e.target.value }))}
             className="rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-khaki-600 focus:outline-none"
@@ -208,8 +210,11 @@ export function ContactForm() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-slate-700">お名前</label>
+          <label htmlFor="name" className="text-sm font-medium text-slate-700">お名前</label>
           <input
+            id="name"
+            name="name"
+            autoComplete="name"
             value={form.name}
             maxLength={INQUIRY_MAX_LENGTH.name}
             onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
@@ -219,8 +224,12 @@ export function ContactForm() {
           {errors.name && <span className="text-xs text-red-500">{errors.name}</span>}
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-slate-700">電話番号(任意)</label>
+          <label htmlFor="phone" className="text-sm font-medium text-slate-700">電話番号(任意)</label>
           <input
+            id="phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
             value={form.phone}
             maxLength={INQUIRY_MAX_LENGTH.phone}
             onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
@@ -229,8 +238,12 @@ export function ContactForm() {
           />
         </div>
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <label className="text-sm font-medium text-slate-700">メールアドレス</label>
+          <label htmlFor="email" className="text-sm font-medium text-slate-700">メールアドレス</label>
           <input
+            id="email"
+            name="email"
+            inputMode="email"
+            autoComplete="email"
             value={form.email}
             maxLength={INQUIRY_MAX_LENGTH.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
@@ -240,10 +253,12 @@ export function ContactForm() {
           {errors.email && <span className="text-xs text-red-500">{errors.email}</span>}
         </div>
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <label className="text-sm font-medium text-slate-700">
+          <label htmlFor="message" className="text-sm font-medium text-slate-700">
             {form.inquiryType === "reservation" ? "ご希望の時間帯・その他ご要望" : "お問い合わせ内容"}
           </label>
           <textarea
+            id="message"
+            name="message"
             value={form.message}
             maxLength={INQUIRY_MAX_LENGTH.message}
             onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}

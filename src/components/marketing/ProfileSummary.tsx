@@ -51,6 +51,9 @@ export function ProfileSummary() {
               </li>
             ))}
           </ul>
+          <p className="mt-5 text-center text-sm font-medium text-slate-600">
+            取得予定の資格: {profile.plannedQualifications.join("、")}
+          </p>
         </Reveal>
         <Link
           href="/profile"
