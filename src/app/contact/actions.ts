@@ -1,10 +1,11 @@
 "use server";
 
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createAdminClient, DB_TIMEOUT_MS } from "@/lib/supabase/admin";
 import { sendCustomerConfirmation, sendOwnerNotification } from "@/lib/mail";
+import { contactInfo } from "@/lib/data/contact";
 import { getServiceBySlug } from "@/lib/data/services";
 import { EMAIL_PATTERN, INQUIRY_MAX_LENGTH } from "@/lib/inquiry-limits";
-import { isContactRateLimited } from "@/lib/rate-limit";
+import { checkContactLimit } from "@/lib/rate-limit";
 
 const RESUBMIT_COOLDOWN_MS = 60_000;
 // Site-wide cap: past this many inquiries in an hour, stop emailing the address
@@ -65,7 +66,8 @@ export async function submitInquiry(input: SubmitInquiryInput) {
     }
   }
 
-  if (await isContactRateLimited()) {
+  const limit = await checkContactLimit();
+  if (limit === "limited") {
     return {
       success: false as const,
       message: "送信回数が多すぎます。1時間ほどおいてから再度お試しください。",
@@ -74,43 +76,65 @@ export async function submitInquiry(input: SubmitInquiryInput) {
 
   const supabase = createAdminClient();
 
-  const { data: recent } = await supabase
-    .from("inquiries")
-    .select("id")
-    .eq("email", input.email)
-    .gte("created_at", new Date(Date.now() - RESUBMIT_COOLDOWN_MS).toISOString())
-    .limit(1);
+  if (limit === "ok") {
+    const { data: recent } = await supabase
+      .from("inquiries")
+      .select("id")
+      .eq("email", input.email)
+      .gte("created_at", new Date(Date.now() - RESUBMIT_COOLDOWN_MS).toISOString())
+      .limit(1)
+      .retry(false)
+      .abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS));
 
-  if (recent && recent.length > 0) {
-    return {
-      success: false as const,
-      message: "直前に送信を受け付けています。しばらくしてから再度お試しください。",
-    };
+    if (recent && recent.length > 0) {
+      return {
+        success: false as const,
+        message: "直前に送信を受け付けています。しばらくしてから再度お試しください。",
+      };
+    }
   }
 
-  const { error } = await supabase.from("inquiries").insert({
-    inquiry_type: input.inquiryType,
-    service_slug: input.serviceSlug || null,
-    name: input.name,
-    email: input.email,
-    phone: input.phone || null,
-    message: input.message,
-  });
+  const { error } = await supabase
+    .from("inquiries")
+    .insert({
+      inquiry_type: input.inquiryType,
+      service_slug: input.serviceSlug || null,
+      name: input.name,
+      email: input.email,
+      phone: input.phone || null,
+      message: input.message,
+    })
+    .abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS));
 
   if (error) {
-    return { success: false as const, message: "送信に失敗しました。時間をおいて再度お試しください。" };
+    // The free database plan pauses when idle. Fall back to emailing the owner
+    // so the inquiry isn't lost. The customer isn't emailed here because the
+    // limits that prevent abuse of that mail need the database.
+    console.error("Failed to save inquiry, notifying by email only:", error.message);
+    try {
+      await sendOwnerNotification(input, { saved: false });
+    } catch (err) {
+      console.error("Failed to email unsaved inquiry:", err);
+      return {
+        success: false as const,
+        message: `送信できませんでした。お手数ですが、お電話(${contactInfo.phone})またはLINEでご連絡ください。`,
+      };
+    }
+    return { success: true as const };
   }
 
   const { count } = await supabase
     .from("inquiries")
     .select("id", { count: "exact", head: true })
-    .gte("created_at", new Date(Date.now() - 60 * 60_000).toISOString());
+    .gte("created_at", new Date(Date.now() - 60 * 60_000).toISOString())
+    .retry(false)
+    .abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS));
   const canConfirm = count !== null && count <= MAX_CONFIRMATIONS_PER_HOUR;
 
   try {
     await Promise.all([
       canConfirm ? sendCustomerConfirmation(input) : undefined,
-      sendOwnerNotification(input),
+      sendOwnerNotification(input, { saved: true }),
     ]);
   } catch (err) {
     // The inquiry is already saved; email delivery issues shouldn't block the user.

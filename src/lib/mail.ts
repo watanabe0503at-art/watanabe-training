@@ -79,14 +79,27 @@ export async function sendCustomerConfirmation(input: InquiryMailInput) {
   });
 }
 
-export async function sendOwnerNotification(input: InquiryMailInput) {
+export async function sendOwnerNotification(
+  input: InquiryMailInput,
+  { saved }: { saved: boolean }
+) {
   const transporter = getTransporter();
   const subject =
     input.inquiryType === "reservation"
       ? `【新規予約】${input.name} 様より`
       : `【新規お問い合わせ】${input.name} 様より`;
 
-  const body = buildSummaryLines(input).join("\n");
+  const body = [
+    ...(saved
+      ? []
+      : [
+          "※ データベースに保存できなかったため、管理画面には表示されません。",
+          "※ このメールが唯一の記録です。お客様への確認メールも送っていないため、直接ご返信ください。",
+          "※ Supabaseが停止していないかご確認ください。",
+          "",
+        ]),
+    ...buildSummaryLines(input),
+  ].join("\n");
 
   await transporter.sendMail({
     from: `"${SITE_NAME} サイト通知" <${process.env.GMAIL_USER}>`,

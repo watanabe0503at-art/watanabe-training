@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { clsx } from "clsx";
 import { Button } from "@/components/ui/Button";
+import { contactInfo } from "@/lib/data/contact";
 import { services, getServiceBySlug } from "@/lib/data/services";
 import { EMAIL_PATTERN, INQUIRY_MAX_LENGTH } from "@/lib/inquiry-limits";
 import { submitInquiry } from "@/app/contact/actions";
@@ -62,7 +63,10 @@ export function ContactForm() {
   async function handleFinalSubmit() {
     setSubmitting(true);
     setSubmitError(null);
-    const result = await submitInquiry(form);
+    const result = await submitInquiry(form).catch(() => ({
+      success: false as const,
+      message: `送信できませんでした。お手数ですが、お電話(${contactInfo.phone})またはLINEでご連絡ください。`,
+    }));
     setSubmitting(false);
 
     if (!result.success) {
